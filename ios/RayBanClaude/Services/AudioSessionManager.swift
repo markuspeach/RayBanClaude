@@ -140,7 +140,9 @@ final class AudioSessionManager {
             NotificationCenter.default.post(name: .audioInterruptionBegan, object: nil)
         case .ended:
             let optionsRaw = notification.userInfo?[AVAudioSessionInterruptionOptionKey] as? UInt ?? 0
-            if AVAudioSession.InterruptionOptions(rawValue: optionsRaw).contains(.shouldResume) {
+            // Without "shouldResume" (e.g. after Meta AI or a call) the app used to stay silent for good.
+            // When sharing with Meta AI we only use the iPhone microphone, so taking the session back is safe.
+            if AVAudioSession.InterruptionOptions(rawValue: optionsRaw).contains(.shouldResume) || shareGlassesWithMetaAI {
                 try? configureForVoiceChat()
                 NotificationCenter.default.post(name: .audioInterruptionEnded, object: nil)
             }

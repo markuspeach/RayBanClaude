@@ -217,7 +217,10 @@ final class SessionViewModel: ObservableObject {
 
         // After a call or similar, listen for the wake word again
         NotificationCenter.default.publisher(for: .audioInterruptionEnded)
-            .sink { [weak self] _ in self?.goIdle() }
+            .sink { [weak self] _ in
+                self?.bridge.reconnectIfDropped()
+                self?.goIdle()
+            }
             .store(in: &cancellables)
     }
 
@@ -365,6 +368,7 @@ final class SessionViewModel: ObservableObject {
                 if state == .standby || state == .listening { state = .idle }
             }
         case .active:
+            bridge.reconnectIfDropped()
             Task { await phoneActions.refreshTimers() }
             // If the glasses were released before suspending, the gestures come back now
             if activeFrameSource == .rayBan, canTalk { rayBanManager.restoreGestureSession() }

@@ -116,6 +116,19 @@ final class ClaudeBridge: NSObject, ObservableObject {
         Task { await connect() }
     }
 
+    /// App back in the foreground / audio back after an interruption: if the connection died meanwhile
+    /// (iOS suspended the app, e.g. while Meta AI had the glasses), start again right away instead of waiting.
+    func reconnectIfDropped() {
+        guard !isManualDisconnect, authFailure == nil, config.connectionMode.usesPC, config.isConfigured else { return }
+        switch state {
+        case .connected, .connecting: return
+        case .failed, .disconnected: break
+        }
+        reconnectWork?.cancel()
+        reconnectWork = nil
+        Task { await connect() }
+    }
+
     func updateConfig(_ config: ClaudeConfig) {
         let needsReconnect = config.gatewayHost != self.config.gatewayHost
             || config.remoteHost != self.config.remoteHost
