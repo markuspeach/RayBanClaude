@@ -1,0 +1,19 @@
+{
+  "name": "raybanclaude",
+  "description": "RayBan Claude – Claude sees what you see: iPhone camera and Ray-Ban Meta Gen 2 as the eyes and ears of your Claude Code session (unofficial, open source).",
+  "version": "2.1.0",
+  "license": "MIT",
+  "keywords": [
+    "raybanclaude",
+    "vision",
+    "camera",
+    "rayban",
+    "meta",
+    "glasses",
+    "voice",
+    "channel",
+    "mcp",
+    "ios",
+    "windows"
+  ]
+}
