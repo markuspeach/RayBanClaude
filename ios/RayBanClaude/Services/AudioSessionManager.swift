@@ -13,7 +13,7 @@ final class AudioSessionManager {
     /// Share the glasses with Meta AI: listen through the iPhone microphone and play through the glasses as
     /// Bluetooth audio (A2DP) – the glasses' own microphone (HFP) then stays free, so "Hey Meta" keeps working.
     /// Off: the app takes the glasses' microphone (better pickup, but Meta AI is locked out while it listens).
-    var shareGlassesWithMetaAI = true {
+    var shareGlassesWithMetaAI = false {
         didSet {
             guard shareGlassesWithMetaAI != oldValue else { return }
             try? configureForVoiceChat()

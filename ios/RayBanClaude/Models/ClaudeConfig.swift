@@ -56,7 +56,7 @@ struct ClaudeConfig: Codable, Equatable {
     /// Off by default – experimental until tested on real glasses.
     var glassesGestures: Bool = false
     /// Listen through the iPhone microphone so Meta AI keeps the glasses' microphone ("Hey Meta" keeps working)
-    var shareGlassesWithMetaAI: Bool = true
+    var shareGlassesWithMetaAI: Bool = false
     /// iPhone voice chosen in the app (AVSpeechSynthesisVoice identifier). Empty = automatic (best installed voice).
     var appleVoiceId: String = ""
     /// Speaking speed of the iPhone voice as a multiple of the iOS default (1.0 = default)
