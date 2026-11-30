@@ -55,6 +55,8 @@ struct ClaudeConfig: Codable, Equatable {
     /// Glasses gestures: double tap = listen, capture button = "What do you see?" (keeps the session open).
     /// Off by default – experimental until tested on real glasses.
     var glassesGestures: Bool = false
+    /// Listen through the iPhone microphone so Meta AI keeps the glasses' microphone ("Hey Meta" keeps working)
+    var shareGlassesWithMetaAI: Bool = true
     /// iPhone voice chosen in the app (AVSpeechSynthesisVoice identifier). Empty = automatic (best installed voice).
     var appleVoiceId: String = ""
     /// Speaking speed of the iPhone voice as a multiple of the iOS default (1.0 = default)
@@ -90,7 +92,7 @@ struct ClaudeConfig: Codable, Equatable {
         case gatewayHost, remoteHost, gatewayPort, connectionMode, videoFrameInterval, videoJPEGQuality
         case speechPauseThreshold, elevenLabsVoiceId, speechLanguage, autoListen, wakeWordEnabled
         case directModel, directFallback, webSearchEnabled, memoryEnabled, listenWhenLocked, keepScreenOn
-        case glassesGestures, appleVoiceId, speechRate, wakeWordNameAlone
+        case glassesGestures, appleVoiceId, speechRate, wakeWordNameAlone, shareGlassesWithMetaAI
     }
 
     var isConfigured: Bool { baseURL != nil && !channelToken.isEmpty }
@@ -182,6 +184,7 @@ extension ClaudeConfig {
         listenWhenLocked = try c.decodeIfPresent(Bool.self, forKey: .listenWhenLocked) ?? defaults.listenWhenLocked
         keepScreenOn = try c.decodeIfPresent(Bool.self, forKey: .keepScreenOn) ?? defaults.keepScreenOn
         glassesGestures = try c.decodeIfPresent(Bool.self, forKey: .glassesGestures) ?? defaults.glassesGestures
+        shareGlassesWithMetaAI = try c.decodeIfPresent(Bool.self, forKey: .shareGlassesWithMetaAI) ?? defaults.shareGlassesWithMetaAI
         wakeWordNameAlone = try c.decodeIfPresent(Bool.self, forKey: .wakeWordNameAlone) ?? defaults.wakeWordNameAlone
         appleVoiceId = try c.decodeIfPresent(String.self, forKey: .appleVoiceId) ?? defaults.appleVoiceId
         let rate = try c.decodeIfPresent(Double.self, forKey: .speechRate) ?? defaults.speechRate

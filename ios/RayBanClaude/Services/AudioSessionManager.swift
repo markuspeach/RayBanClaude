@@ -10,7 +10,22 @@ import AVFoundation
 final class AudioSessionManager {
     static let shared = AudioSessionManager()
 
-    private let options: AVAudioSession.CategoryOptions = [.defaultToSpeaker, .allowBluetoothHFP, .allowBluetoothA2DP]
+    /// Share the glasses with Meta AI: listen through the iPhone microphone and play through the glasses as
+    /// Bluetooth audio (A2DP) – the glasses' own microphone (HFP) then stays free, so "Hey Meta" keeps working.
+    /// Off: the app takes the glasses' microphone (better pickup, but Meta AI is locked out while it listens).
+    var shareGlassesWithMetaAI = true {
+        didSet {
+            guard shareGlassesWithMetaAI != oldValue else { return }
+            try? configureForVoiceChat()
+        }
+    }
+
+    private var options: AVAudioSession.CategoryOptions {
+        shareGlassesWithMetaAI ? [.defaultToSpeaker, .allowBluetoothA2DP] : [.defaultToSpeaker, .allowBluetoothHFP, .allowBluetoothA2DP]
+    }
+
+    /// Voice processing (.voiceChat) would force the Bluetooth voice link – with A2DP only plain recording
+    private var mode: AVAudioSession.Mode { shareGlassesWithMetaAI ? .default : .voiceChat }
 
     private init() {
         setupNotifications()
@@ -20,10 +35,10 @@ final class AudioSessionManager {
     func configureForVoiceChat() throws {
         let session = AVAudioSession.sharedInstance()
         let alreadyConfigured = session.category == .playAndRecord
-            && session.mode == .voiceChat
-            && session.categoryOptions.isSuperset(of: options)
+            && session.mode == mode
+            && session.categoryOptions == options
         if !alreadyConfigured {
-            try session.setCategory(.playAndRecord, mode: .voiceChat, options: options)
+            try session.setCategory(.playAndRecord, mode: mode, options: options)
         }
         try session.setActive(true)
         routeToBluetoothMicIfAvailable()
@@ -35,6 +50,14 @@ final class AudioSessionManager {
         let session = AVAudioSession.sharedInstance()
         guard let inputs = session.availableInputs else { return }
         let current = session.currentRoute.inputs.first
+
+        // 0. Sharing with Meta AI: always the iPhone microphone – the glasses only play the voice
+        if shareGlassesWithMetaAI {
+            if let builtIn = inputs.first(where: { $0.portType == .builtInMic }), current?.uid != builtIn.uid {
+                setPreferred(builtIn, in: session)
+            }
+            return
+        }
 
         // 1. The glasses always take priority – also over car, AirPods & co.
         if let glasses = inputs.first(where: Self.isMetaGlasses) {
@@ -78,6 +101,9 @@ final class AudioSessionManager {
     var currentRouteLabel: String {
         let route = AVAudioSession.sharedInstance().currentRoute
         guard let input = route.inputs.first else { return "–" }
+        if shareGlassesWithMetaAI, let output = route.outputs.first, output.portType == .bluetoothA2DP {
+            return "iPhone mic → \(output.portName)"
+        }
         if Self.isMetaGlasses(input) { return "Glasses (\(input.portName))" }
         return Self.isBluetooth(input) ? input.portName : "iPhone"
     }

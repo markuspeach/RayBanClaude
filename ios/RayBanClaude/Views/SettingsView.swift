@@ -286,6 +286,7 @@ struct SettingsView: View {
             if let hint = rayBanManager.updateHint {
                 Label(hint, systemImage: "arrow.down.circle").font(.caption).foregroundStyle(Color.hudWarn)
             }
+            Toggle("Share with Meta AI (iPhone microphone)", isOn: $viewModel.config.shareGlassesWithMetaAI)
             Toggle("Gestures (experimental)", isOn: $viewModel.config.glassesGestures)
             if viewModel.config.glassesGestures, rayBanManager.isRegistered {
                 LabeledContent("Gestures", value: rayBanManager.gesturesActive ? "active" : "not active")
