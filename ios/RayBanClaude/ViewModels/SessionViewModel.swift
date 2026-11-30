@@ -7,7 +7,7 @@ import MWDATCore
 enum SessionState: String {
     case disconnected = "Disconnected"
     case idle = "Ready"
-    case standby = "Say \"Hey Claude\""
+    case standby = "Say \"Hey Jarvis\""
     case listening = "Listening"
     case thinking = "Thinking"
     case speaking = "Speaking"

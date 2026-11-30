@@ -348,9 +348,9 @@ struct SettingsView: View {
                 Slider(value: $viewModel.config.speechRate, in: ClaudeConfig.speechRateRange, step: ClaudeConfig.speechRateStep)
             }
             Button("Test voice", systemImage: "speaker.wave.2") { previewVoice() }
-            Toggle("Wake word \"Hey Claude\" / \"Claudi\"", isOn: $viewModel.config.wakeWordEnabled)
+            Toggle("Wake word \"Hey Jarvis\" / \"Hey Claude\"", isOn: $viewModel.config.wakeWordEnabled)
             if viewModel.config.wakeWordEnabled {
-                Toggle("\"Claudi\" alone (without \"Hey\")", isOn: $viewModel.config.wakeWordNameAlone)
+                Toggle("Name alone (\"Jarvis\", \"Claudi\") without \"Hey\"", isOn: $viewModel.config.wakeWordNameAlone)
             }
             Toggle("Keep listening briefly after the answer", isOn: $viewModel.config.autoListen)
             Toggle("Keep listening when the iPhone is locked", isOn: $viewModel.config.listenWhenLocked)
@@ -373,7 +373,7 @@ struct SettingsView: View {
             HUDLabel("Language & Voice")
         } footer: {
             Text((viewModel.config.wakeWordEnabled
-                  ? "With the wake word the app listens hands-free – like Meta AI, even with the iPhone locked in your pocket (the orange microphone dot then appears at the top right). Say \"Hey Claude\" or \"Hey Claudi\" and then your question. Recognition runs only on the iPhone. "
+                  ? "With the wake word the app listens hands-free – like Meta AI, even with the iPhone locked in your pocket (the orange microphone dot then appears at the top right). Say \"Hey Jarvis\" (or \"Hey Claude\") and then your question. Recognition runs only on the iPhone. "
                   : "")
                  + (viewModel.config.connectionMode == .channel
                  ? "The default is the free iPhone voice. You set an ElevenLabs voice in the PC dashboard. "

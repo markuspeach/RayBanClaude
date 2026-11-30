@@ -1,7 +1,7 @@
 import Foundation
 import AVFoundation
 
-/// Detects the wake word (“Hey Claude” or “Claudi”) in the speech recognition text
+/// Detects the wake word (“Hey Jarvis”, “Hey Claude” or “Hey Claudi”) in the speech recognition text
 /// and returns the rest of the sentence as the command.
 ///
 /// “Claude” alone is deliberately not enough – otherwise every conversation *about* Claude would trigger it.
@@ -19,18 +19,21 @@ enum WakeWord {
         ["oye", "claude"], ["oye", "claud"], ["oye", "clod"], ["oye", "claudi"], ["ey", "claude"], ["ei", "claude"], ["hola", "claude"],
         ["hi", "claude"], ["hallo", "claude"], ["hello", "claude"], ["ok", "claude"], ["okay", "claude"], ["he", "claude"], ["hei", "claude"],
         ["hey", "claudie"], ["hey", "klaudie"], ["hey", "clodi"], ["hey", "glaudi"],
+        // "Hey Jarvis" – second wake word, plus typical mishearings
+        ["hey", "jarvis"], ["hey", "jarvas"], ["hey", "jarviss"], ["hey", "jervis"], ["hey", "javis"], ["hey", "travis"],
+        ["hi", "jarvis"], ["ok", "jarvis"], ["okay", "jarvis"], ["hello", "jarvis"],
     ]
 
     /// The name on its own ("Claudi") – only counts when the setting "Name alone wakes the app" is on.
     /// Off by default: the recognizer often hears a plain "Claude" as "Claudi", so it fired on every mention.
-    static let namesAlone: [[String]] = [["claudi"], ["klaudi"], ["claudie"], ["klaudie"], ["clodi"], ["glaudi"]]
+    static let namesAlone: [[String]] = [["claudi"], ["klaudi"], ["claudie"], ["klaudie"], ["clodi"], ["glaudi"], ["jarvis"]]
 
     /// Helps the speech recognizer spell these words correctly
-    static let contextualStrings = ["Hey Claude", "Oye Claude", "Claude", "Claudi"]
+    static let contextualStrings = ["Hey Jarvis", "Jarvis", "Hey Claude", "Oye Claude", "Claude", "Claudi"]
 
     /// Display text in the app
     static func displayName(nameAlone: Bool) -> String {
-        nameAlone ? "“Hey Claude”, “Oye Claude” or “Claudi”" : "“Hey Claude”, “Hey Claudi” or “Oye Claude”"
+        nameAlone ? "“Hey Jarvis”, “Hey Claude”, “Jarvis” or “Claudi”" : "“Hey Jarvis”, “Hey Claude” or “Hey Claudi”"
     }
 
     static func normalize(_ word: String) -> String {
